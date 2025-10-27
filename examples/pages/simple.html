@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+	<meta charset="utf-8">
+
+	<title>Parallax.js | Simple Example</title>
+
+	<!-- Behavioral Meta Data -->
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+	<!-- Styles -->
+	<style>
+		.clock-container {
+			position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		text-align: center;
+		color: white;
+		font-family: 'Arial', sans-serif;
+		text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+		z-index: 1000;
+	}
+
+	.time {
+		font-size: 6rem;
+		font-weight: 300;
+		letter-spacing: 2px;
+	}
+
+	.date {
+		font-size: 1.5rem;
+		letter-spacing: 1px;
+		margin-top: 10px;
+	}
+
+	.day {
+		font-size: 1.8rem;
+		margin-top: 5px;
+		text-transform: uppercase;
+	}
+	</style>
+
+</head>
+<body>
+
+	<div id="container" class="container">
+		<div id="scene" class="scene">
+			<div data-depth="1.00"><img src="images/layer1.png"></div>
+			<div data-depth="0.80"><img src="images/layer2.png"></div>
+			<div data-depth="0.60"><img src="images/layer3.png"></div>
+			<div data-depth="0.40"><img src="images/layer4.png"></div>
+			<div data-depth="0.20"><img src="images/layer5.png"></div>
+			<div data-depth="0.00"><img src="images/layer6.png"></div>
+		</div>
+		<div class="clock-container">
+			<div class="time" id="time">00:00:00</div>
+			<div class="date" id="date">lunes, 1 de enero de 2023</div>
+			<div class="day" id="day">Lunes</div>
+		</div>
+	</div>
+
+	<!-- Scripts -->
+	<script src="./parallax.js"></script>
+	<script>
+	// Inicialización de Parallax
+	var scene = document.getElementById('scene');
+	var parallax = new Parallax(scene);
+
+	// Función para formatear la hora en formato 12 horas con AM/PM
+	function formatTime(hours, minutes, seconds) {
+		const ampm = hours >= 12 ? 'PM' : 'AM';
+		const hours12 = hours % 12 || 12; // Convertir 0 a 12 para medianoche
+		return `${hours12}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')} ${ampm}`;
+	}
+
+	// Función para actualizar el reloj
+	function updateClock() {
+		// Obtener la hora actual en UTC y ajustar a la hora de Lima (UTC-5)
+		const now = new Date();
+		const limaOffset = -5 * 60 * 60 * 1000; // UTC-5 en milisegundos
+		const limaTime = new Date(now.getTime() + (now.getTimezoneOffset() * 60 * 1000) + limaOffset);
+		
+		// Obtener componentes de la hora
+		const hours = limaTime.getHours();
+		const minutes = limaTime.getMinutes();
+		const seconds = limaTime.getSeconds();
+		
+		// Actualizar la hora en formato 12h
+		document.getElementById('time').textContent = formatTime(hours, minutes, seconds);
+		
+		// Días de la semana en español
+		const days = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+		const dayName = days[limaTime.getDay()];
+		document.getElementById('day').textContent = dayName;
+		
+		// Meses en español
+		const months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+		const monthName = months[limaTime.getMonth()];
+		
+		// Formatear fecha
+		const date = limaTime.getDate();
+		const year = limaTime.getFullYear();
+		document.getElementById('date').textContent = `${dayName.toLowerCase()}, ${date} de ${monthName} de ${year}`;
+	}
+
+	// Actualizar el reloj cada segundo
+	setInterval(updateClock, 1000);
+	updateClock(); // Llamar una vez al cargar la página
+	</script>
+
+</body>
+</html>
